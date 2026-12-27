@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ realtor.user.get_full_name }} - Риелтор{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'realtor_list' %}">Риелторы</a></li>
+            <li class="breadcrumb-item active">{{ realtor.user.get_full_name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <!-- Карточка риелтора -->
+        <div class="col-lg-4 mb-4">
+            <div class="card p-4 text-center">
+                {% if realtor.user.avatar %}
+                <img src="{{ realtor.user.avatar.url }}" class="rounded-circle mx-auto mb-3" style="width: 120px; height: 120px; object-fit: cover;" alt="Аватар">
+                {% else %}
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 120px; height: 120px; font-size: 3rem;">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                {% endif %}
+                
+                <h4>{{ realtor.user.get_full_name }}</h4>
+                
+                {% if realtor.is_verified %}
+                <span class="badge bg-success mb-2"><i class="bi bi-patch-check"></i> Верифицирован</span>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <span class="star-rating fs-4">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= realtor.rating %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                    </span>
+                    <h5 class="d-inline ms-2">{{ realtor.rating }}</h5>
+                    <p class="text-muted">{{ realtor.total_reviews }} отзывов</p>
+                </div>
+                
+                <hr>
+                
+                <div class="text-start">
+                    {% if realtor.company %}
+                    <p><i class="bi bi-building text-primary"></i> <strong>Компания:</strong> {{ realtor.company }}</p>
+                    {% endif %}
+                    {% if realtor.license_number %}
+                    <p><i class="bi bi-card-checklist text-primary"></i> <strong>Лицензия:</strong> {{ realtor.license_number }}</p>
+                    {% endif %}
+                    {% if realtor.experience_years %}
+                    <p><i class="bi bi-briefcase text-primary"></i> <strong>Опыт:</strong> {{ realtor.experience_years }} лет</p>
+                    {% endif %}
+                    {% if realtor.specialization %}
+                    <p><i class="bi bi-tags text-primary"></i> <strong>Специализация:</strong> {{ realtor.specialization }}</p>
+                    {% endif %}
+                    {% if realtor.service_areas %}
+                    <p><i class="bi bi-geo-alt text-primary"></i> <strong>Районы:</strong> {{ realtor.service_areas }}</p>
+                    {% endif %}
+                    {% if realtor.commission_rate %}
+                    <p><i class="bi bi-percent text-primary"></i> <strong>Комиссия:</strong> {{ realtor.commission_rate }}%</p>
+                    {% endif %}
+                    {% if realtor.user.phone %}
+                    <p><i class="bi bi-telephone text-primary"></i> <strong>Телефон:</strong> {{ realtor.user.phone }}</p>
+                    {% endif %}
+                    {% if realtor.user.email %}
+                    <p><i class="bi bi-envelope text-primary"></i> <strong>Email:</strong> {{ realtor.user.email }}</p>
+                    {% endif %}
+                </div>
+                
+                {% if realtor.user.bio %}
+                <hr>
+                <p class="text-start text-muted">{{ realtor.user.bio }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Отзывы и квартиры -->
+        <div class="col-lg-8">
+            <!-- Квартиры риелтора -->
+            {% if managed_apartments %}
+            <div class="card p-4 mb-4">
+                <h5 class="mb-3"><i class="bi bi-building"></i> Квартиры в работе</h5>
+                <div class="row g-3">
+                    {% for apt in managed_apartments %}
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>{{ apt.title }}</h6>
+                                <p class="text-muted small mb-1"><i class="bi bi-geo-alt"></i> {{ apt.city }}</p>
+                                <p class="text-primary fw-bold mb-1">{{ apt.price|floatformat:0 }} ₽/мес</p>
+                                <a href="{% url 'apartment_detail' apt.pk %}" class="btn btn-sm btn-outline-primary">Подробнее</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Отзывы -->
+            <div class="card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0"><i class="bi bi-chat-dots"></i> Отзывы</h5>
+                    {% if user.is_authenticated and user.role != 'realtor' and user != realtor.user %}
+                    <a href="{% url 'create_review' realtor.pk %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus"></i> Оставить отзыв
+                    </a>
+                    {% endif %}
+                </div>
+                
+                {% for review in reviews %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="d-flex align-items-center">
+                            {% if review.author.avatar %}
+                            <img src="{{ review.author.avatar.url }}" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;" alt="">
+                            {% else %}
+                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <strong>{{ review.author.get_full_name }}</strong>
+                                <small class="d-block text-muted">{{ review.created_at|date:"d.m.Y" }}</small>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="star-rating">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                {% endfor %}
+                            </span>
+                        </div>
+                    </div>
+                    <p class="mt-2 mb-0 text-muted">{{ review.text }}</p>
+                    
+                    {% if review.author == user %}
+                    <div class="mt-2">
+                        <a href="{% url 'edit_review' review.pk %}" class="btn btn-sm btn-outline-secondary">Изменить</a>
+                        <a href="{% url 'delete_review' review.pk %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="text-center py-4">
+                    <i class="bi bi-chat display-4 text-muted"></i>
+                    <p class="text-muted mt-2">Пока нет отзывов. Будьте первым!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

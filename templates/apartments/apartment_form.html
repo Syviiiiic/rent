@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-plus-circle"></i> {{ title }}</h2>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card p-4 mb-4">
+                    <h5 class="mb-3">Основная информация</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Название объявления *</label>
+                        {{ form.title }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание *</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Адрес *</label>
+                            {{ form.address }}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Город *</label>
+                            {{ form.city }}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Район</label>
+                            {{ form.district }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-4 mb-4">
+                    <h5 class="mb-3">Характеристики</h5>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Комнаты</label>
+                            {{ form.rooms }}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Площадь (м²)</label>
+                            {{ form.area }}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Этаж</label>
+                            {{ form.floor }}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Этажей в доме</label>
+                            {{ form.total_floors }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-4 mb-4">
+                    <h5 class="mb-3">Удобства</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                {{ form.has_furniture }} <label class="form-check-label">Мебель</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                {{ form.has_appliances }} <label class="form-check-label">Бытовая техника</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                {{ form.has_wifi }} <label class="form-check-label">Wi-Fi</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                {{ form.has_parking }} <label class="form-check-label">Парковка</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                {{ form.pets_allowed }} <label class="form-check-label">Можно с животными</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-4 mb-4">
+                    <h5 class="mb-3">Фото квартиры</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Главное фото</label>
+                        {{ image_form.image }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card p-4 mb-4 sticky-top" style="top: 20px;">
+                    <h5 class="mb-3">Стоимость</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Цена (₽/мес) *</label>
+                        {{ form.price }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Залог (₽)</label>
+                        {{ form.deposit }}
+                    </div>
+                    
+                    {% if form.realtor %}
+                    <hr>
+                    <h5 class="mb-3">Риелтор</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Закрепить риелтора</label>
+                        {{ form.realtor }}
+                        <small class="text-muted">Необязательно</small>
+                    </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn btn-primary w-100 btn-lg">
+                        <i class="bi bi-check-circle"></i> Сохранить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
