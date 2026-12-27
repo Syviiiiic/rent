@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ apartment.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'apartment_list' %}">Квартиры</a></li>
+            <li class="breadcrumb-item active">{{ apartment.title }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <!-- Галерея -->
+        <div class="col-lg-7 mb-4">
+            {% if images %}
+            <div id="apartmentCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner rounded-3">
+                    {% for img in images %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <img src="{{ img.image.url }}" class="d-block w-100" style="height: 400px; object-fit: cover;" alt="Фото квартиры">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if images.count > 1 %}
+                <button class="carousel-control-prev" type="button" data-bs-target="#apartmentCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#apartmentCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="bg-light rounded-3 d-flex align-items-center justify-content-center" style="height: 400px;">
+                <div class="text-center text-muted">
+                    <i class="bi bi-image display-1"></i>
+                    <p class="mt-2">Фотографии не добавлены</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Информация -->
+        <div class="col-lg-5">
+            <h2 class="fw-bold">{{ apartment.title }}</h2>
+            <p class="text-muted"><i class="bi bi-geo-alt"></i> {{ apartment.city }}, {{ apartment.address }}</p>
+            {% if apartment.district %}
+            <p class="text-muted"><i class="bi bi-map"></i> Район: {{ apartment.district }}</p>
+            {% endif %}
+            
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h3 class="text-primary fw-bold mb-0">{{ apartment.price|floatformat:0 }} ₽<small class="text-muted fw-normal fs-6">/мес</small></h3>
+                    {% if apartment.deposit %}
+                    <p class="text-muted small mb-0 mt-1">Залог: {{ apartment.deposit|floatformat:0 }} ₽</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row g-2 mb-3">
+                <div class="col-4">
+                    <div class="card text-center p-2">
+                        <i class="bi bi-door-open text-primary"></i>
+                        <small class="d-block">{{ apartment.get_rooms_display }}</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card text-center p-2">
+                        <i class="bi bi-arrows-angle-expand text-primary"></i>
+                        <small class="d-block">{{ apartment.area }} м²</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card text-center p-2">
+                        <i class="bi bi-layers text-primary"></i>
+                        <small class="d-block">{{ apartment.floor }}/{{ apartment.total_floors }} эт.</small>
+                    </div>
+                </div>
+            </div>
+            
+            <h5>Удобства</h5>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% if apartment.has_furniture %}
+                <span class="badge bg-success"><i class="bi bi-check"></i> Мебель</span>
+                {% endif %}
+                {% if apartment.has_appliances %}
+                <span class="badge bg-success"><i class="bi bi-check"></i> Техника</span>
+                {% endif %}
+                {% if apartment.has_wifi %}
+                <span class="badge bg-success"><i class="bi bi-check"></i> Wi-Fi</span>
+                {% endif %}
+                {% if apartment.has_parking %}
+                <span class="badge bg-success"><i class="bi bi-check"></i> Парковка</span>
+                {% endif %}
+                {% if apartment.pets_allowed %}
+                <span class="badge bg-success"><i class="bi bi-check"></i> Можно с животными</span>
+                {% endif %}
+            </div>
+            
+            <h5>Описание</h5>
+            <p class="text-muted">{{ apartment.description }}</p>
+            
+            <hr>
+            
+            <!-- Владелец -->
+            <div class="d-flex align-items-center mb-3">
+                {% if apartment.owner.avatar %}
+                <img src="{{ apartment.owner.avatar.url }}" class="realtor-avatar me-3" alt="Аватар">
+                {% else %}
+                <div class="realtor-avatar bg-primary text-white d-flex align-items-center justify-content-center me-3">
+                    <i class="bi bi-person"></i>
+                </div>
+                {% endif %}
+                <div>
+                    <strong>{{ apartment.owner.get_full_name }}</strong>
+                    <small class="d-block text-muted">Владелец</small>
+                </div>
+            </div>
+            
+            {% if apartment.realtor %}
+            <div class="d-flex align-items-center mb-3 p-3 bg-light rounded">
+                {% if apartment.realtor.user.avatar %}
+                <img src="{{ apartment.realtor.user.avatar.url }}" class="realtor-avatar me-3" alt="Риелтор">
+                {% else %}
+                <div class="realtor-avatar bg-warning text-white d-flex align-items-center justify-content-center me-3">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                {% endif %}
+                <div>
+                    <a href="{% url 'realtor_detail' apartment.realtor.pk %}" class="text-decoration-none">
+                        <strong>{{ apartment.realtor.user.get_full_name }}</strong>
+                    </a>
+                    <small class="d-block text-muted">
+                        Риелтор | 
+                        <span class="star-rating">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= apartment.realtor.rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </span>
+                        {{ apartment.realtor.rating }}
+                    </small>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if user == apartment.owner %}
+            <div class="d-flex gap-2">
+                <a href="{% url 'apartment_edit' apartment.pk %}" class="btn btn-outline-primary">
+                    <i class="bi bi-pencil"></i> Редактировать
+                </a>
+                <a href="{% url 'add_image' apartment.pk %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-image"></i> Добавить фото
+                </a>
+                <a href="{% url 'apartment_delete' apartment.pk %}" class="btn btn-outline-danger">
+                    <i class="bi bi-trash"></i> Удалить
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

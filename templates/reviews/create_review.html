@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Оставить отзыв{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h3 class="mb-4"><i class="bi bi-chat-dots"></i> Отзыв о риелторе</h3>
+                
+                <div class="d-flex align-items-center mb-4 p-3 bg-light rounded">
+                    {% if realtor.user.avatar %}
+                    <img src="{{ realtor.user.avatar.url }}" class="realtor-avatar me-3" alt="">
+                    {% else %}
+                    <div class="realtor-avatar bg-primary text-white d-flex align-items-center justify-content-center me-3">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <strong>{{ realtor.user.get_full_name }}</strong>
+                        {% if realtor.company %}
+                        <small class="d-block text-muted">{{ realtor.company }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Оценка *</label>
+                        {{ form.rating }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ваш отзыв *</label>
+                        {{ form.text }}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-send"></i> Отправить отзыв
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

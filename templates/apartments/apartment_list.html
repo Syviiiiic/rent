@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Квартиры в аренду{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-building"></i> Квартиры в аренду</h2>
+    
+    <div class="row">
+        <!-- Фильтр -->
+        <div class="col-lg-3 mb-4">
+            <div class="card p-3">
+                <h5 class="mb-3"><i class="bi bi-funnel"></i> Фильтры</h5>
+                <form method="get">
+                    <div class="mb-3">
+                        <label class="form-label">Город</label>
+                        {{ filter_form.city }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Комнаты</label>
+                        {{ filter_form.rooms }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Цена (₽/мес)</label>
+                        <div class="d-flex gap-2">
+                            {{ filter_form.price_min }}
+                            {{ filter_form.price_max }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Площадь (м²)</label>
+                        <div class="d-flex gap-2">
+                            {{ filter_form.area_min }}
+                            {{ filter_form.area_max }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ filter_form.has_furniture }}
+                            <label class="form-check-label" for="id_has_furniture">С мебелью</label>
+                        </div>
+                        <div class="form-check">
+                            {{ filter_form.has_appliances }}
+                            <label class="form-check-label" for="id_has_appliances">С техникой</label>
+                        </div>
+                        <div class="form-check">
+                            {{ filter_form.pets_allowed }}
+                            <label class="form-check-label" for="id_pets_allowed">Можно с животными</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Применить
+                    </button>
+                    <a href="{% url 'apartment_list' %}" class="btn btn-outline-secondary w-100 mt-2">Сбросить</a>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Список квартир -->
+        <div class="col-lg-9">
+            <p class="text-muted mb-3">Найдено: {{ apartments.count }} квартир</p>
+            <div class="row g-4">
+                {% for apartment in apartments %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        {% if apartment.images.first %}
+                        <img src="{{ apartment.images.first.image.url }}" class="apartment-card-img" alt="{{ apartment.title }}">
+                        {% else %}
+                        <div class="apartment-card-img bg-light d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image display-1 text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title">{{ apartment.title }}</h6>
+                            <p class="text-muted small mb-1"><i class="bi bi-geo-alt"></i> {{ apartment.city }}</p>
+                            <p class="small mb-2">
+                                {{ apartment.get_rooms_display }} | {{ apartment.area }} м² | {{ apartment.floor }}/{{ apartment.total_floors }} эт.
+                            </p>
+                            <h5 class="text-primary fw-bold">{{ apartment.price|floatformat:0 }} ₽<small class="text-muted fw-normal">/мес</small></h5>
+                        </div>
+                        <div class="card-footer bg-white border-0 pb-3">
+                            <a href="{% url 'apartment_detail' apartment.pk %}" class="btn btn-outline-primary btn-sm w-100">Подробнее</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="bi bi-info-circle"></i> По вашему запросу ничего не найдено. Попробуйте изменить фильтры.
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

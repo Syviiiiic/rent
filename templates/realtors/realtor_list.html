@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Риелторы{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-person-badge"></i> Наши риелторы</h2>
+    <p class="text-muted mb-4">Выберите проверенного специалиста с хорошими отзывами для помощи в поиске квартиры</p>
+    
+    <div class="row g-4">
+        {% for realtor in realtors %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 p-3">
+                <div class="d-flex align-items-center mb-3">
+                    {% if realtor.user.avatar %}
+                    <img src="{{ realtor.user.avatar.url }}" class="realtor-avatar me-3" alt="Аватар">
+                    {% else %}
+                    <div class="realtor-avatar bg-primary text-white d-flex align-items-center justify-content-center me-3">
+                        <i class="bi bi-person-badge fs-4"></i>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <h5 class="mb-0">{{ realtor.user.get_full_name }}</h5>
+                        {% if realtor.company %}
+                        <small class="text-muted">{{ realtor.company }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if realtor.is_verified %}
+                <span class="badge bg-success mb-2"><i class="bi bi-patch-check"></i> Верифицирован</span>
+                {% endif %}
+                
+                <div class="mb-2">
+                    <span class="star-rating fs-5">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= realtor.rating %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                    </span>
+                    <span class="fw-bold">{{ realtor.rating }}</span>
+                    <span class="text-muted">({{ realtor.total_reviews }} отзывов)</span>
+                </div>
+                
+                {% if realtor.experience_years %}
+                <p class="text-muted small mb-1"><i class="bi bi-briefcase"></i> Опыт: {{ realtor.experience_years }} лет</p>
+                {% endif %}
+                
+                {% if realtor.specialization %}
+                <p class="text-muted small mb-1"><i class="bi bi-tags"></i> {{ realtor.specialization }}</p>
+                {% endif %}
+                
+                {% if realtor.service_areas %}
+                <p class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> {{ realtor.service_areas }}</p>
+                {% endif %}
+                
+                <a href="{% url 'realtor_detail' realtor.pk %}" class="btn btn-primary mt-auto">
+                    <i class="bi bi-eye"></i> Подробнее
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i> Пока нет зарегистрированных риелторов.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
